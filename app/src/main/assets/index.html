@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cipher Crack Game</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #1e1e2f; color: #fff;
+         display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; }
+  .box { background:#2a2a40; padding:30px; border-radius:14px; width:320px; text-align:center;
+         box-shadow:0 8px 20px rgba(0,0,0,0.4); }
+  h1 { font-size:22px; margin-bottom:10px; color:#ff8fab; }
+  p { font-size:14px; color:#ccc; }
+  button {
+    background: linear-gradient(135deg, #ff6ec4, #7873f5);
+    color: #fff;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 8px 4px;
+    box-shadow: 0 0 15px rgba(255, 110, 196, 0.5),
+                0 0 25px rgba(120, 115, 245, 0.3);
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+  }
+  button:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 0 25px rgba(255, 110, 196, 0.8),
+                0 0 40px rgba(120, 115, 245, 0.5);
+  }
+  button:active {
+    transform: translateY(0) scale(0.98);
+  }
+  .backBtn {
+    background: transparent;
+    box-shadow: none;
+    color: #ccc;
+    font-size: 13px;
+    padding: 8px 14px;
+    margin-top: 10px;
+    border: 1px solid #555;
+  }
+  .backBtn:hover {
+    box-shadow: none;
+    background: rgba(255,255,255,0.08);
+  }
+  input { padding:8px; border-radius:6px; border:none; width:100px; text-align:center; font-size:15px; }
+  #msg { margin-top:12px; font-weight:bold; min-height:20px; }
+  #attempts { color:#aaa; font-size:13px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🎯 Cipher Crack Game</h1>
+
+  <div id="menu">
+    <p>Choose a mode</p>
+    <button onclick="startSolo()">🤖 vs Computer</button>
+    <button onclick="startTwoPlayer()">👥 2 Player (Friends)</button>
+  </div>
+
+  <div id="setSecret" class="hidden">
+    <p>Player 1: type a secret number (1-100)<br>then hand the device to Player 2.</p>
+    <input type="password" id="secretInput" maxlength="3">
+    <br>
+    <button onclick="confirmSecret()">Start Game</button>
+    <br>
+    <button class="backBtn" onclick="location.reload()">⬅ Back</button>
+  </div>
+
+  <div id="game" class="hidden">
+    <p id="attempts"></p>
+    <input type="number" id="guessInput" placeholder="1-100">
+    <br>
+    <button onclick="makeGuess()">Guess</button>
+    <div id="msg"></div>
+    <button id="restartBtn" class="hidden" onclick="location.reload()">🔁 Play Again</button>
+    <br>
+    <button class="backBtn" onclick="location.reload()">⬅ Back to Menu</button>
+  </div>
+</div>
+
+<script>
+let secretNumber, attempts, maxAttempts = 7, mode;
+
+function startSolo() {
+  mode = "solo";
+  secretNumber = Math.floor(Math.random() * 100) + 1;
+  beginGame();
+}
+
+function startTwoPlayer() {
+  mode = "two";
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("setSecret").classList.remove("hidden");
+}
+
+function confirmSecret() {
+  let val = parseInt(document.getElementById("secretInput").value);
+  if (!val || val < 1 || val > 100) { alert("Enter a number between 1 and 100"); return; }
+  secretNumber = val;
+  document.getElementById("setSecret").classList.add("hidden");
+  beginGame();
+}
+
+function beginGame() {
+  attempts = 0;
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  updateAttemptsText();
+  document.getElementById("msg").textContent =
+    mode === "two" ? "Player 2: start guessing!" : "Guess between 1 and 100!";
+}
+
+function updateAttemptsText() {
+  document.getElementById("attempts").textContent =
+    `Attempts left: ${maxAttempts - attempts}`;
+}
+
+function makeGuess() {
+  const input = document.getElementById("guessInput");
+  const guess = parseInt(input.value);
+  const msg = document.getElementById("msg");
+
+  if (isNaN(guess) || guess < 1 || guess > 100) {
+    msg.textContent = "Enter a valid number between 1 and 100.";
+    return;
+  }
+
+  attempts++;
+
+  if (guess === secretNumber) {
+    msg.textContent = `🎉 Correct! Guessed in ${attempts} attempts.`;
+    endGame();
+    return;
+  }
+
+  if (attempts >= maxAttempts) {
+    msg.textContent = `😢 Game over! The number was ${secretNumber}.`;
+    endGame();
+    return;
+  }
+
+  msg.textContent = guess < secretNumber ? "Too low!" : "Too high!";
+  updateAttemptsText();
+  input.value = "";
+}
+
+function endGame() {
+  document.getElementById("guessInput").disabled = true;
+  document.querySelector("#game button:not(#restartBtn)").disabled = true;
+  document.getElementById("restartBtn").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
